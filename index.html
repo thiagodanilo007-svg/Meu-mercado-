@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Meu Mercado</title>
+
+<style>
+:root {
+    --verde: #2ecc71;
+    --preto: #121212;
+    --cinza: #1e1e1e;
+    --laranja: #ff9800;
+}
+
+body {
+    font-family: sans-serif;
+    background: var(--preto);
+    color: #fff;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 450px;
+    margin: auto;
+}
+
+.input-group {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 20px;
+}
+
+input {
+    flex: 1;
+    padding: 15px;
+    border-radius: 12px;
+    border: none;
+    background: #222;
+    color: white;
+}
+
+button {
+    cursor: pointer;
+}
+
+.btn-add {
+    padding: 15px 20px;
+    background: var(--verde);
+    border: none;
+    border-radius: 12px;
+    font-weight: bold;
+}
+
+.cat-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--cinza);
+    border: none;
+    color: #ccc;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    text-align: left;
+    font-weight: 600;
+}
+
+.grid-produtos {
+    display: none;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 10px;
+    background: #1a1a1a;
+    border-radius: 12px;
+    margin-bottom: 10px;
+}
+
+.prod {
+    background: #2a2a2a;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid #333;
+}
+
+/* NOVO LAYOUT */
+li {
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    display: flex;
+}
+
+/* alternância de cores */
+li:nth-child(odd) { background: #232323; }
+li:nth-child(even) { background: #1a1a1a; }
+
+.item-box {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nome-produto {
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.linha-controles {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.preco-input {
+    width: 70px;
+    padding: 6px;
+    background: #333;
+    border: 1px solid #555;
+    color: white;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.total-card {
+    background: var(--verde);
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 20px;
+    color: #000;
+}
+
+.btn-limpar {
+    width:100%;
+    padding:15px;
+    background:#ff9800;
+    border:none;
+    color:black;
+    border-radius:12px;
+    margin-top:15px;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Meu Mercado</h2>
+
+    <div class="input-group">
+        <input type="text" id="campo-novo" placeholder="Digite um produto...">
+        <button class="btn-add" onclick="adicionarManual()">+</button>
+    </div>
+
+    <div id="categorias"></div>
+
+    <h3>Sua Lista</h3>
+    <div id="lista-organizada"></div>
+
+    <div class="total-card" id="total-geral">Total: R$ 0,00</div>
+
+    <button class="btn-limpar" onclick="limparTudo()">Limpar Tudo</button>
+</div>
+
+<script>
+const db = {
+    "Mercearia": ["Arroz", "Feijão", "Açúcar", "Café", "Macarrão", "Molho", "Óleo", "Sal"],
+    "Limpeza": ["Detergente", "Sabão", "Amaciante", "Água Sanitária", "Papel Higiênico"],
+    "Hortifruti": ["Banana", "Maçã", "Uva", "Tomate", "Cebola", "Batata"]
+};
+
+let lista = {};
+
+function montarUI() {
+    const catDiv = document.getElementById('categorias');
+
+    for (let cat in db) {
+        let btn = document.createElement('button');
+        btn.className = 'cat-btn';
+        btn.textContent = cat;
+
+        let grid = document.createElement('div');
+        grid.className = 'grid-produtos';
+
+        btn.onclick = () => {
+            grid.style.display = (grid.style.display === 'grid') ? 'none' : 'grid';
+        };
+
+        catDiv.appendChild(btn);
+
+        db[cat].forEach(nome => {
+            let div = document.createElement('div');
+            div.className = 'prod';
+            div.textContent = nome;
+            div.onclick = () => adicionar(nome, 4.00);
+            grid.appendChild(div);
+        });
+
+        catDiv.appendChild(grid);
+    }
+}
+
+function adicionarManual() {
+    let input = document.getElementById('campo-novo');
+    if(input.value) {
+        adicionar(input.value, 4.00);
+        input.value = '';
+    }
+}
+
+function adicionar(nome, preco) {
+    if(!lista[nome]) lista[nome] = { qtd: 1, p: preco };
+    else lista[nome].qtd++;
+
+    renderizarLista();
+}
+
+function renderizarLista() {
+    const divLista = document.getElementById('lista-organizada');
+    let total = 0;
+
+    divLista.innerHTML = '';
+
+    for (let nome in lista) {
+        let item = lista[nome];
+        total += (item.qtd * item.p);
+
+        let li = document.createElement('li');
+
+        li.innerHTML = `
+            <div class="item-box">
+                <div class="nome-produto">${nome}</div>
+
+                <div class="linha-controles">
+                    <input type="number" class="preco-input"
+                        value="${item.p}"
+                        onchange="atualizarPreco('${nome}', this.value)">
+
+                    <span>(${item.qtd}x)</span>
+
+                    <div>
+                        <button onclick='ajustar("${nome}",-1)'>-</button>
+                        <button onclick='ajustar("${nome}",1)'>+</button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        divLista.appendChild(li);
+    }
+
+    document.getElementById('total-geral').textContent =
+        `Total: R$ ${total.toFixed(2)}`;
+}
+
+function atualizarPreco(nome, novoPreco) {
+    lista[nome].p = parseFloat(novoPreco);
+    renderizarLista();
+}
+
+function ajustar(nome, delta) {
+    lista[nome].qtd += delta;
+
+    if(lista[nome].qtd <= 0) {
+        delete lista[nome];
+    }
+
+    renderizarLista();
+}
+
+function limparTudo() {
+    lista = {};
+    renderizarLista();
+}
+
+montarUI();
+</script>
+
+</body>
+</html>
